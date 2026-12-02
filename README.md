@@ -9,7 +9,6 @@ SEO/GEO-side der sammenligner pyjamasbukser og sender trafik videre til Boom But
 - `content/backlog.json` - kø af kommende artikler, som den ugentlige opgave tager fra
 - `python3 build.py` bygger til `docs/`, `--check` validerer kun
 
-Regler: ingen lange tankestreger i copy, aldrig "fri retur" (skriv "100 dages returret"), ingen opdigtede tal.
 Deploy: `docs/` (GitHub Pages med CNAME, eller upload til cPanel-mappen /pyjamasbukser.dk - `.htaccess` er med).
 
-Schema: brug ALDRIG Product-, Review- eller aggregateRating-schema. Sitet er en sammenligning, og ratings fra boombutik.dk må ikke markeres her (Googles regler mod at samle anmeldelser fra andre websites). Search Console-advarsler om manglende "review"/"aggregateRating" løses ved at undgå Product-schema, ikke ved at tilføje ratings.
+Agentregler for copy, schema og indhold ligger i [AGENTS.md](AGENTS.md). Overblik over hele Skoenheden ligger i [OVERBLIK.md](https://github.com/skoenheden/skoenheden/blob/main/OVERBLIK.md).
