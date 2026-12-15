@@ -91,7 +91,7 @@ def shop_url(path=None, content="inline", slug="home"):
     path = path if path.startswith("/") else "/" + path
     sep = "&" if "?" in path else "?"
     return (f"{SHOP}{path}{sep}utm_source=pyjamasbukser.dk&utm_medium=referral"
-            f"&utm_campaign=seo&utm_content={slug}-{content}")
+            f"&utm_campaign=seo&utm_content={slug}-{content}&utm_term={slug}")
 
 
 def page_url(slug):
@@ -230,7 +230,7 @@ def expand(text, slug):
     text = text.replace("{{ARTICLES}}", article_cards(exclude=slug))
     text = re.sub(r"\{\{CTA(?::([^|}]+))?\|([^|}]+)\|([^}]+)\}\}",
                   lambda m: cta_box(m.group(1), m.group(2), m.group(3), slug), text)
-    text = re.sub(r"\{\{SHOP(?::([^}]+))?\}\}", lambda m: shop_url(m.group(1), "inline", slug), text)
+    text = re.sub(r"\{\{SHOP(?::([^|}]+))?\}\}", lambda m: shop_url(m.group(1), "inline", slug), text)
 
     def link(m):
         target, anchor = m.group(1), m.group(2)
