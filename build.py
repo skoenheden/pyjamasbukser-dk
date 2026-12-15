@@ -24,7 +24,7 @@ Pladsholdere i brødtekst, intro og quick_answer:
     {{CTA:/sti|Leadtekst|Knaptekst}}  -> CTA-boks til en anden sti
     {{LINK:slug|Ankertekst}}          -> intern link (valideres)
     {{PRODUCT}}                       -> produktkort for Boom Butiks Bomuldsbukser
-    {{FACTS}}                         -> faktaboks: fragt, retur, reparation, anmeldelser
+    {{FACTS}}                         -> faktaboks: fragt, retur, reparation, materiale
     {{COMPARE}}                       -> fuld sammenligningstabel fra brands.json
     {{COMPARE:tag}}                   -> tabel filtreret på tag (fx herre, dame, bomuld)
     {{ARTICLES}}                      -> kortgitter med alle listede artikler
@@ -145,10 +145,6 @@ def cta_box(path, lead, btn, slug):
             f'<a class="btn" href="{esc(shop_url(path, "cta", slug))}">{btn} →</a></div>')
 
 
-def stars(score):
-    return f'<span class="stars" aria-hidden="true">★</span> {score}'
-
-
 def product_card(slug):
     b = BOOM
     img = b["images"][0]
@@ -159,7 +155,6 @@ def product_card(slug):
     <span class="pill">Vores anbefaling</span>
     <h3>{esc(b["product_name"])} fra Boom Butik</h3>
     <div class="product-price">{b["price"]} kr.</div>
-    <p class="product-rating">{stars(str(b["rating"]).replace(".", ","))} / 5 fra {b["reviews"]} anmeldelser på boombutik.dk</p>
     <ul class="spec">
       <li><b>Materiale</b> {esc(b["material"])}, {b["gsm"]} g/m²</li>
       <li><b>Pasform</b> {esc(b["fit"])}</li>
@@ -178,10 +173,10 @@ def facts_box():
     b = BOOM
     return f'''<div class="facts">
   <div><b>{b["price"]} kr.</b><span>pris pr. par</span></div>
-  <div><b>{b["free_shipping_from"]} kr.</b><span>gratis fragt fra</span></div>
+  <div><b>{b["free_shipping_from"]} kr.</b><span>fri fragt til pakkeshop normalt fra</span></div>
   <div><b>{b["return_days"]} dage</b><span>returret</span></div>
   <div><b>Hele livet</b><span>gratis reparation</span></div>
-  <div><b>{str(b["rating"]).replace(".", ",")} / 5</b><span>{b["reviews"]} produktanmeldelser</span></div>
+  <div><b>{b["gsm"]} g/m²</b><span>stofvægt</span></div>
 </div>'''
 
 
@@ -189,13 +184,12 @@ def compare_table(tag, slug):
     rows = [x for x in BRANDS["rows"] if not tag or tag in x.get("tags", []) or x.get("boom")]
     out = ['<div class="compare-wrap"><table class="compare">',
            "<thead><tr><th>Brand og model</th><th>Materiale</th><th>Pris</th>"
-           "<th>Fragt</th><th>Retur</th><th>Trustpilot</th><th></th></tr></thead><tbody>"]
+           "<th>Fragt</th><th>Retur</th><th></th></tr></thead><tbody>"]
     for r in rows:
         boom = r.get("boom")
         link = shop_url(r["path"], "compare", slug) if boom else r["url"]
         rel = "" if boom else ' rel="nofollow noopener" target="_blank"'
         badge = '<span class="pill">Vores anbefaling</span>' if boom else ""
-        tp = r.get("trustpilot") or "ikke oplyst"
         out.append(
             f'<tr class="{"is-boom" if boom else ""}">'
             f'<td data-label="Brand">{badge}<b>{esc(r["brand"])}</b><span class="sub">{esc(r["model"])}</span></td>'
@@ -203,11 +197,10 @@ def compare_table(tag, slug):
             f'<td data-label="Pris"><b>{esc(r["price"])}</b></td>'
             f'<td data-label="Fragt">{esc(r["shipping"])}</td>'
             f'<td data-label="Retur">{esc(r["returns"])}</td>'
-            f'<td data-label="Trustpilot">{esc(tp)}</td>'
             f'<td><a class="{"btn btn-sm" if boom else "out"}" href="{esc(link)}"{rel}>{"Se bukserne" if boom else "Se hos " + esc(r["shop"])} →</a></td>'
             "</tr>")
     out.append("</tbody></table></div>")
-    out.append(f'<p class="source">Priser, fragt og returvilkår er tjekket på brandenes egne sider og Trustpilot {da_date(BRANDS["checked"])}. '
+    out.append(f'<p class="source">Priser, fragt og returvilkår er tjekket på butikkernes egne sider {da_date(BRANDS["checked"])}. '
                "Priser skifter, så tjek altid den aktuelle pris hos forhandleren. "
                + esc(SITE["disclosure_short"]) + " Se {{LINK:om|hvordan vi sammenligner}}.</p>")
     return "\n".join(out)
@@ -455,7 +448,7 @@ def llms():
     lines += ["", "## Sammenligning (tjekket " + BRANDS["checked"] + ")", ""]
     for r in BRANDS["rows"]:
         lines.append(f'- {r["brand"]} {r["model"]}: {r["material"]}, {r["price"]}, fragt: {r["shipping"]}, '
-                     f'retur: {r["returns"]}, Trustpilot: {r.get("trustpilot") or "ikke oplyst"}')
+                     f'retur: {r["returns"]}')
     groups = {}
     for a in ARTICLES:
         if a["listed"]:
