@@ -223,6 +223,8 @@ def expand(text, slug):
     text = text.replace("{{ARTICLES}}", article_cards(exclude=slug))
     text = re.sub(r"\{\{CTA(?::([^|}]+))?\|([^|}]+)\|([^}]+)\}\}",
                   lambda m: cta_box(m.group(1), m.group(2), m.group(3), slug), text)
+    text = re.sub(r"\{\{SHOP_TABLE:(/products/[a-z0-9-]+)\}\}",
+                  lambda m: esc(shop_url(m.group(1), "model-table-" + m.group(1).rsplit("/", 1)[-1], slug)), text)
     text = re.sub(r"\{\{SHOP(?::([^|}]+))?\}\}", lambda m: shop_url(m.group(1), "inline", slug), text)
 
     def link(m):
