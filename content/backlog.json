@@ -1,5 +1,5 @@
 {
-  "note": "Kø af kommende artikler. Den ugentlige opgave tager det øverste emne med status 'todo', hvis 'publish_from' er nået, skriver artiklen og sætter status til 'done' med dato. Tilføj gerne nye emner nederst.",
+  "note": "Kø af kommende artikler. Den ugentlige opgave tager det øverste emne med status 'todo', hvis 'publish_from' er nået, og ingen af vores sider allerede dækker behovet (tjek content/articles og Search Console), skriver artiklen og sætter status til 'done' med dato. Dækkes det allerede, udvides siden, og status sættes til 'samlet' med 'page'. Spring hellere en uge over. Tilføj gerne nye emner nederst.",
   "topics": [
     {"slug": "pyjamasbukser-flonel", "keyword": "pyjamasbukser flonel", "angle": "Flonel vs. glat bomuld til vinteren. Ærlig: flonel er varmere (JBS, Björn Borg); Bomuldsbukser er bedst hvis man bliver varm om natten eller vil bruge dem ude.", "publish_from": "2026-09-15", "status": "done", "published": "2026-09-15"},
     {"slug": "natbukser", "keyword": "natbukser", "angle": "Synonym-side: natbukser, pyjamasbukser, hjemmebukser. Hvad kalder man dem, hvad skal man kigge efter.", "publish_from": "2026-09-15", "status": "done", "published": "2026-09-22"},
@@ -10,7 +10,7 @@
     {"slug": "pyjamasbukser-med-lommer", "keyword": "pyjamasbukser med lommer", "angle": "Praktiske detaljer: lommer, snøre, elastik. Tjek Bomuldsbuksernes detaljer på produktsiden før der skrives noget om lommer. Tjekket 2026-12-08: produktsiden nævner kun elastik i livet, ingen lommer eller snøre. Udskudt, til lommer er bekræftet.", "publish_from": "2026-10-15", "status": "todo"},
     {"slug": "pyjamas-julegave", "keyword": "pyjamas julegave", "angle": "Pyjamas og pyjamasbukser som julegave: størrelse, gavekort, bytteret (Boom 100 dage, gratis bytte). Pyjamassæt 549 kr.", "publish_from": "2026-11-01", "status": "done", "published": "2026-12-08"},
     {"slug": "pyjamas-til-par", "keyword": "matchende pyjamas til par", "angle": "Matchende pyjamas til par og familie. Unisex gør det nemt. Julekort-billede, gaveidé.", "publish_from": "2026-11-15", "status": "done", "published": "2026-12-15"},
-    {"slug": "hjemmebukser", "keyword": "hjemmebukser", "angle": "Bukser til hjemmet og hjemmearbejde. Pæne nok til videomøder.", "publish_from": "2026-12-01", "status": "todo"},
+    {"slug": "hjemmebukser", "keyword": "hjemmebukser", "angle": "Bukser til hjemmet og hjemmearbejde. Pæne nok til videomøder.", "publish_from": "2026-12-01", "status": "samlet", "page": "natbukser"},
     {"slug": "pyjamasbukser-sommer", "keyword": "lette pyjamasbukser sommer", "angle": "Lette pyjamasbukser til varme nætter. 125 g/m² bomuld, lyse farver.", "publish_from": "2027-04-01", "status": "todo"},
     {"slug": "hvide-pyjamasbukser", "keyword": "hvide pyjamasbukser", "angle": "Hvide bukser: gennemsigtighed, vask, styling om sommeren.", "publish_from": "2027-04-15", "status": "todo"}
   ]
