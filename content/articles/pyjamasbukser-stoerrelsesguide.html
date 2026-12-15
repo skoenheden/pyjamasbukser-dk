@@ -9,7 +9,7 @@
   "eyebrow": "Størrelser",
   "order": 1,
   "date_published": "2026-09-11",
-  "date_modified": "2026-10-16",
+  "date_modified": "2026-12-15",
   "intro": "Pyjamasbukser er mere tilgivende end jeans, men den rigtige størrelse gør stadig en stor forskel. Her er, hvordan du måler, og hvordan du oversætter mellem dame, herre og unisex.",
   "quick_answer": "Vælg størrelse efter hofte- og livvidde, ikke længde. Unisex-pyjamasbukser følger typisk herrestørrelser, så mænd tager deres normale størrelse, og kvinder tager som tommelfingerregel én størrelse mindre. Er du mellem to størrelser, så tag den største, fordi bomuld kan krympe lidt. Boom Butiks Bomuldsbukser fås i XXS-3XL, og modellen på produktbilledet er 185 cm i str. L.",
   "related": ["pyjamasbukser-unisex", "lange-pyjamasbukser", "pyjamasbukser-store-stoerrelser", "pyjamasbukser-dame"],
@@ -20,6 +20,58 @@
   ]
 }
 -->
+<h2>Sammenlign to størrelser af Bomuldsbukserne</h2>
+<p>Har du et par bukser, der sidder godt? Læg dem fladt på bordet. Mål fra side til side i livet uden at strække elastikken. Mål så benet fra skridtet og ned langs indersiden.</p>
+<p>Hos Boom Butik har S og M samme indvendige benlængde. Til gengæld er M 3 cm bredere i livet, når bukserne ligger fladt.</p>
+<div id="buksemaal">
+<div hidden id="vaelg-maal">
+<label>Fra <select aria-label="Første størrelse"></select></label>
+<label>til <select aria-label="Anden størrelse"></select></label>
+<p aria-live="polite"></p>
+</div>
+<div class="table-scroll"><table>
+<caption>Boom Butiks Bomuldsbukser, mål på tøjet i cm</caption>
+<thead><tr><th>Str.</th><th>Liv</th><th>Hofte</th><th>Lår</th><th>Indvendigt ben</th></tr></thead>
+<tbody>
+<tr><th scope="row">XXS</th><td>30</td><td>48,5</td><td>30</td><td>71</td></tr>
+<tr><th scope="row">XS</th><td>33</td><td>51,5</td><td>31,5</td><td>72</td></tr>
+<tr><th scope="row">S</th><td>36</td><td>54,5</td><td>33</td><td>78</td></tr>
+<tr><th scope="row">M</th><td>39</td><td>57,5</td><td>34,5</td><td>78</td></tr>
+<tr><th scope="row">L</th><td>42</td><td>60,5</td><td>36</td><td>79,3</td></tr>
+<tr><th scope="row">XL</th><td>45</td><td>63,5</td><td>37,7</td><td>79,8</td></tr>
+<tr><th scope="row">XXL</th><td>48</td><td>66,5</td><td>39,4</td><td>79,8</td></tr>
+<tr><th scope="row">3XL</th><td>51</td><td>69,5</td><td>41,1</td><td>79,8</td></tr>
+</tbody></table></div>
+<p class="source">Liv, hofte og lår er målt fladt, fra side til side. Kilde: <a href="{{SHOP}}">Boom Butiks størrelsesguide til Bomuldsbukserne</a>. Boom Butik driver pyjamasbukser.dk.</p>
+</div>
+<script>
+(() => {
+  const box = document.getElementById('vaelg-maal');
+  const rows = [...document.querySelectorAll('#buksemaal tbody tr')];
+  const [from, to] = box.querySelectorAll('select');
+  const labels = ['Liv', 'Hofte', 'Lår', 'Indvendigt ben'];
+  const fmt = new Intl.NumberFormat('da-DK', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
+  function compare() {
+    const diff = labels.map((label, i) => {
+      const value = select => Number(rows[select.selectedIndex].cells[i+1].textContent.replace(',', '.'));
+      const delta = value(to) - value(from);
+      return label + ': ' + (delta ? fmt.format(delta) + ' cm' : 'samme mål');
+    });
+    box.querySelector('p').textContent = from.value === to.value ? 'Vælg to forskellige størrelser.' :
+      'Fra ' + from.value + ' til ' + to.value + '. ' + diff.join('. ') + '.';
+  }
+  for (const select of [from, to]) {
+    rows.forEach(row => select.add(new Option(row.cells[0].textContent, row.cells[0].textContent)));
+    select.addEventListener('change', compare);
+    select.style.cssText = 'font:inherit;padding:8px;margin:4px 8px 4px 0';
+  }
+  from.value = 'S';
+  to.value = 'M';
+  compare();
+  box.hidden = false;
+})();
+</script>
+
 <h2>Sådan måler du dig selv</h2>
 <ol>
 <li><b>Livvidde:</b> mål rundt om livet, der hvor bukserne skal sidde, typisk lige over hoftebenet.</li>
