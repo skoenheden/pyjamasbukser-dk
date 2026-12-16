@@ -84,6 +84,7 @@ BRANDS = read_json(os.path.join(CONTENT, "brands.json"))
 DOMAIN = SITE["domain"].rstrip("/")
 SHOP = SITE["shop"].rstrip("/")
 BOOM = SITE["boom"]
+INDEXNOW = open(os.path.join(CONTENT, "indexnow.key"), encoding="utf-8").read().strip()
 
 
 def shop_url(path=None, content="inline", slug="home"):
@@ -580,7 +581,9 @@ def main():
         with open(os.path.join(OUT, f"{name}.html"), "w", encoding="utf-8") as f:
             f.write(doc)
     files = {"sitemap.xml": sitemap(), "robots.txt": robots(), "llms.txt": llms(),
-             ".htaccess": htaccess(), "CNAME": "pyjamasbukser.dk\n", ".nojekyll": ""}
+             ".htaccess": htaccess(), "CNAME": "pyjamasbukser.dk\n", ".nojekyll": "",
+             # public ownership proof for IndexNow (Bing, Yandex, Seznam, Naver)
+             f"{INDEXNOW}.txt": INDEXNOW + "\n"}
     for fn, txt in files.items():
         with open(os.path.join(OUT, fn), "w", encoding="utf-8") as f:
             f.write(txt)

@@ -7,6 +7,7 @@ SEO/GEO-side der sammenligner pyjamasbukser og sender trafik videre til Boom But
 - `content/brands.json` - sammenligningstabellen. Kun verificerede tal, ellers "ikke oplyst"
 - `content/articles/*.html` - én fil pr. side, JSON-front-matter i første HTML-kommentar
 - `content/backlog.json` - kø af kommende artikler, som den ugentlige opgave tager fra
+- `content/indexnow.key` - offentlig ejernøgle til IndexNow (Bing m.fl.). Send ændrede adresser til api.indexnow.org efter udgivelse
 - `python3 build.py` bygger til `docs/`, `--check` validerer kun
 
 Deploy: `docs/` (GitHub Pages med CNAME, eller upload til cPanel-mappen /pyjamasbukser.dk - `.htaccess` er med).
