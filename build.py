@@ -549,7 +549,20 @@ def validate(name, doc):
 
 
 # ---------------------------------------------------------------- main
+def validate_boom_price():
+    rows = [row for row in BRANDS["rows"] if row.get("boom")]
+    if len(rows) != 1:
+        errors.append("brands.json skal have præcis én række for Boom Butik")
+        return
+    price = BOOM["price"]
+    row = rows[0]
+    if row["price"] != f"{price} kr." or row.get("price_num") != price:
+        errors.append("Bomuldsbukser: forskellig pris i site.json og brands.json. "
+                      "Kontrollér også beløb i artikler, beskrivelser og llms_facts.")
+
+
 def main():
+    validate_boom_price()
     pages = {}
     for a in ARTICLES:
         pages[a["slug"]] = render(a)
