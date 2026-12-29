@@ -7,7 +7,7 @@ import build
 class PriceTests(unittest.TestCase):
     def check_prices(self, price=299, fee=39, limit=500, set_price=549, jbs=350, *,
                      pair="To par giver gratis fragt", claim="Laveste pris i sammenligningen",
-                     delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop fra 249 kr."):
+                     omit_reduced=False, delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop fra 249 kr."):
         row = dict(brand="Boom Butik", boom=True, price=f"{price} kr.", price_num=price, shipping_num=fee,
                    shipping="39 kr. til pakkeshop, gratis fra 500 kr.")
         other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery)
@@ -15,12 +15,15 @@ class PriceTests(unittest.TestCase):
             "Boom Butik Bomuldsbukser 299 kr.", "Boom Butik Pyjamassæt 549 kr.",
             "Boom Butiks normale fragt i Danmark: 39 kr. til pakkeshop og 49 kr. hjemlevering "
             "under 500 kr., gratis pakkeshop fra 500 kr., hjemmelevering 19 kr."])
+        if omit_reduced:
+            site["llms_facts"][-1] = site["llms_facts"][-1].split(", hjemmelevering")[0]
         boom = dict(price=price, shipping_short=row["shipping"], set_price=set_price,
                     free_shipping_from=limit, home_delivery=home, home_delivery_from_limit=reduced)
         guide = ("<tr><td>Boom Butik Bomuldsbukser</td><td>299 kr.</td><td>39 kr.</td>"
                  "<td><b>338 kr.</b></td><td>Retur 39 kr.</td></tr>")
         if delivery is not None:
             guide = guide.replace("<td>39 kr.</td>", f"<td>{delivery}</td>").replace("338 kr.", "299 kr.")
+        guide += "<tr><td>JBS flonel</td><td>350 kr.</td><td>Gratis</td><td>350 kr.</td></tr>"
         pages = {"billige-pyjamasbukser": {"body": guide, "quick_answer": claim},
                  "pyjamas-til-par": {"body": pair}}
         errors = []
@@ -28,6 +31,12 @@ class PriceTests(unittest.TestCase):
                             SITE=site, BY_SLUG=pages, errors=errors):
             build.validate_boom_price()
         return " ".join(errors)
+
+    def test_shipping_and_comparison(self):
+        self.assertIn("JBS-pris", self.check_prices(jbs=399))
+        self.assertIn("llms_facts", self.check_prices(omit_reduced=True))
+        self.assertIn("heltalsbeløb", self.check_prices(home=True))
+        self.assertNotIn("heltalsbeløb", self.check_prices(fee=0))
 
     def test_normal(self):
         self.assertEqual(self.check_prices(), "")

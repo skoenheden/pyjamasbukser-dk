@@ -562,7 +562,9 @@ def validate_boom_price():
 
     fee = row.get("shipping_num")
     limit = BOOM.get("free_shipping_from")
-    if any(type(n) is not int or n <= 0 for n in (price, fee, limit, BOOM.get("set_price"))):
+    fees = (fee, BOOM.get("home_delivery"), BOOM.get("home_delivery_from_limit"))
+    if (any(type(n) is not int or n < 0 for n in fees)
+            or any(type(n) is not int or n <= 0 for n in (price, limit, BOOM.get("set_price")))):
         errors.append("Kontrollér heltalsbeløb for bukser, sæt, pakkeshop og fragtgrænse.")
         return
 
@@ -580,8 +582,8 @@ def validate_boom_price():
             errors.append(f"llms_facts: kontrollér prisen på {label}.")
 
     freight = [fact for fact in SITE["llms_facts"] if fact.startswith("Boom Butiks normale fragt")]
-    rates = [fee, BOOM["home_delivery"], limit, limit]
-    if len(freight) != 1 or amounts(freight[0]) not in (rates, rates + [BOOM["home_delivery_from_limit"]]):
+    rates = [fee, BOOM["home_delivery"], limit, limit, BOOM["home_delivery_from_limit"]]
+    if len(freight) != 1 or amounts(freight[0]) != rates:
         errors.append("llms_facts: kontrollér pakkeshop, fragtgrænse og normal hjemmelevering.")
 
     # Prisguiden har sin egen tabel og sammenligner normalpriser inkl. pakkeshop.
@@ -614,6 +616,10 @@ def validate_boom_price():
         if type(jbs) is not int or brand["price"] != f"{jbs} kr.":
             errors.append("Kontrollér JBS-pris i brands.json.")
             continue
+        jbs_rows = [cells for cells in table if cells and cells[0].startswith("JBS ")]
+        if (len(jbs_rows) != 1 or len(jbs_rows[0]) < 4
+                or amounts(jbs_rows[0][1]) != [jbs] or amounts(jbs_rows[0][3]) != [jbs]):
+            errors.append("Kontrollér JBS-pris og beløb med fragt i prisguidens tabel.")
         # Sammenlign kun med vareprisen, når JBS faktisk leverer gratis.
         rule = re.fullmatch(r"Gratis til pakkeshop (fra|ved køb over) (\d+) kr\.", brand.get("shipping", ""))
         if not rule or jbs < int(rule[2]) or (jbs == int(rule[2]) and rule[1] == "ved køb over"):
