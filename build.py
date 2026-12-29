@@ -24,7 +24,7 @@ Pladsholdere i brødtekst, intro og quick_answer:
     {{CTA:/sti|Leadtekst|Knaptekst}}  -> CTA-boks til en anden sti
     {{LINK:slug|Ankertekst}}          -> intern link (valideres)
     {{PRODUCT}}                       -> produktkort for Boom Butiks Bomuldsbukser
-    {{FACTS}}                         -> faktaboks: fragt, retur, reparation, materiale
+    {{FACTS}}                         -> faktaboks: fragt, retur, bytte, materiale
     {{COMPARE}}                       -> fuld sammenligningstabel fra brands.json
     {{COMPARE:tag}}                   -> tabel filtreret på tag (fx herre, dame, bomuld)
     {{ARTICLES}}                      -> kortgitter med alle listede artikler
@@ -160,7 +160,7 @@ def product_card(slug):
       <li><b>Materiale</b> {esc(b["material"])}, {b["gsm"]} g/m²</li>
       <li><b>Pasform</b> {esc(b["fit"])}</li>
       <li><b>Størrelser</b> {esc(b["sizes"])}</li>
-      <li><b>Farver</b> {esc(colors)}</li>
+      <li><b>Farver</b> {esc(colors)}. Tjek, hvilke farver der er på lager i din størrelse.</li>
       <li><b>Fragt</b> {esc(b["shipping_short"])}</li>
       <li><b>Retur</b> {esc(b["returns_short"])}</li>
     </ul>
@@ -176,7 +176,7 @@ def facts_box():
   <div><b>{b["price"]} kr.</b><span>pris pr. par</span></div>
   <div><b>{b["free_shipping_from"]} kr.</b><span>fri fragt til pakkeshop normalt fra</span></div>
   <div><b>{b["return_days"]} dage</b><span>returret</span></div>
-  <div><b>Hele livet</b><span>gratis reparation</span></div>
+  <div><b>Gratis</b><span>bytte</span></div>
   <div><b>{b["gsm"]} g/m²</b><span>stofvægt</span></div>
 </div>'''
 
