@@ -38,6 +38,10 @@
     "set_path": "/collections/pyjamassaet",
     "price": 299,
     "set_price": 549,
+    "shirt_price": 299,
+    "sweatpants_price": 299,
+    "three_pack_price": 639,
+    "return_fee": 39,
     "material": "100 % bomuld",
     "gsm": 125,
     "fit": "Unisex, lige ben, elastik i livet, god længde",
@@ -56,7 +60,7 @@
     "return_days": 100,
     "shipping_short": "Normalt 39 kr. til pakkeshop, gratis fra 500 kr. Se dagens fragt i kurven.",
     "returns_short": "100 dages returret, gratis bytte",
-    "summary": "Unisex pyjamasbukser i 100 % bomuld (125 g/m²) med lige ben, elastik i livet og god længde. 299 kr., str. XXS-3XL, seks farver. Kan bruges både derhjemme og ude.",
+    "summary": "Unisex pyjamasbukser i 100 % bomuld (125 g/m²) med lige ben, elastik i livet og god længde. {{KR:pair}}, str. XXS-3XL, seks farver. Kan bruges både derhjemme og ude.",
     "images": [
       {
         "src": "https://cdn.shopify.com/s/files/1/0502/2387/4227/files/Oliver_185_L.jpg?v=1775632945&width=900",

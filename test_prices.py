@@ -75,3 +75,22 @@ class PriceTests(unittest.TestCase):
             self.assertNotIn("total", self.check_prices(limit=299, delivery=text))
         for text in ("Gratis fra 300 kr.", "299 kr.", "ukendt"):
             self.assertIn("total", self.check_prices(limit=299, delivery=text))
+
+    def test_article_amounts(self):
+        boom = dict(price=30, set_price=51, shirt_price=27, sweatpants_price=37,
+                    three_pack_price=77, return_fee=6, free_shipping_from=40)
+        rows = [dict(boom=True, brand="Boom", shipping_num=5),
+                dict(brand="JBS", price_num=44, shipping="Gratis til pakkeshop ved køb over 41 kr.")]
+        keys = "pair two three_pack set separate saving sweatpants return_fee limit shipping total jbs"
+        text = " ".join("{{KR:" + name + "}}" for name in keys.split())
+        amounts = [30, 60, 77, 51, 57, 6, 37, 6, 40, 5, 35, 44]
+        self.assertEqual(build.price_text(text, boom, rows), " ".join(f"{n} kr." for n in amounts))
+        self.assertEqual(build.price_text("{{JBS_LIMIT}}", boom, rows), "ved køb over 41 kr.")
+        boom["free_shipping_from"] = 30
+        self.assertEqual(build.price_text("{{KR:total}}", boom, rows), "30 kr.")
+        boom["set_price"] = 57
+        with self.assertRaises(ValueError):
+            build.price_text("{{KR:saving}}", boom, rows)
+
+    def test_free_shipping_campaign(self):
+        self.assertNotIn("total", self.check_prices(fee=0, delivery="Gratis"))

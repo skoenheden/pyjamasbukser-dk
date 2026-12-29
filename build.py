@@ -18,6 +18,7 @@ med JSON-front-matter, efterfulgt af brødteksten:
     <h2>...</h2>
 
 Pladsholdere i brødtekst, intro og quick_answer:
+    {{KR:pair}}                       -> beløb inkl. kr. i hele artiklen, også metadata og FAQ
     {{SHOP}}                          -> boombutik.dk/products/bomuldsbukser med UTM
     {{SHOP:/collections/x}}           -> dyb URL på boombutik.dk med UTM
     {{CTA|Leadtekst|Knaptekst}}       -> CTA-boks til Bomuldsbukserne
@@ -104,6 +105,33 @@ def href(slug):
 
 
 # ---------------------------------------------------------------- articles
+def price_text(text, boom, rows):
+    price = boom["price"]
+    limit = boom["free_shipping_from"]
+    fee = next(r["shipping_num"] for r in rows if r.get("boom"))
+    jbs = next(r for r in rows if r["brand"] == "JBS")
+    if "{{JBS_LIMIT}}" in text:
+        rule = re.fullmatch(r"Gratis til pakkeshop ((?:fra|ved køb over) \d+ kr\.)", jbs["shipping"])
+        if not rule:
+            raise ValueError("Kontrollér JBS-fragtgrænsen")
+        text = text.replace("{{JBS_LIMIT}}", rule[1])
+    separate = price + boom["shirt_price"]
+    shipping = fee if price < limit else 0
+    values = {
+        "pair": price, "two": 2 * price, "three_pack": boom["three_pack_price"],
+        "set": boom["set_price"], "separate": separate, "saving": separate - boom["set_price"],
+        "sweatpants": boom["sweatpants_price"], "return_fee": boom["return_fee"],
+        "limit": limit, "shipping": shipping, "total": price + shipping, "jbs": jbs["price_num"],
+    }
+    for key, amount in values.items():
+        if type(amount) is not int or amount < (0 if key in ("shipping", "return_fee") else 1):
+            raise ValueError(f"Kontrollér beløbet for {key}")
+    return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]} kr.", text)
+
+
+BOOM["summary"] = price_text(BOOM["summary"], BOOM, BRANDS["rows"])
+
+
 def load_articles():
     arts = []
     d = os.path.join(CONTENT, "articles")
@@ -111,6 +139,7 @@ def load_articles():
         if not fn.endswith(".html"):
             continue
         raw = open(os.path.join(d, fn), encoding="utf-8").read()
+        raw = price_text(raw, BOOM, BRANDS["rows"])
         m = re.match(r"\s*<!--(.*?)-->(.*)", raw, re.S)
         if not m:
             errors.append(f"{fn}: mangler front-matter-kommentar")
@@ -555,6 +584,10 @@ def validate_boom_price():
         errors.append("brands.json skal have præcis én række for Boom Butik")
         return
     price = BOOM["price"]
+    comparison = BY_SLUG.get("pyjamasbukser-vs-joggingbukser", {})
+    if (BOOM.get("sweatpants_price", price) != price
+            and "Begge par fra Boom Butik koster" in comparison.get("quick_answer", "")):
+        errors.append("Ret sammenligningen af sweatpants og bomuldsbukser. Priserne er forskellige.")
     row = rows[0]
     if row["price"] != f"{price} kr." or row.get("price_num") != price:
         errors.append("Bomuldsbukser: forskellig pris i site.json og brands.json. "
@@ -596,7 +629,7 @@ def validate_boom_price():
     valid_shipping = False
     if len(cells) >= 4:
         shipping = re.sub(r"<[^>]*>", "", cells[2]).strip().lower()
-        valid_shipping = (amounts(shipping) == [fee] if price < limit else
+        valid_shipping = (amounts(shipping) == [fee] if price < limit and fee else
                           shipping in ("gratis", "0 kr.", f"gratis fra {limit} kr."))
     if (not valid_shipping or amounts(cells[1]) != [price]
             or amounts(cells[3]) != [total]):
