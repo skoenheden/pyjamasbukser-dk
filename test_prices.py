@@ -1,0 +1,68 @@
+import unittest
+from unittest.mock import patch
+
+import build
+
+
+class PriceTests(unittest.TestCase):
+    def check_prices(self, price=299, fee=39, limit=500, set_price=549, jbs=350, *,
+                     pair="To par giver gratis fragt", claim="Laveste pris i sammenligningen",
+                     delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop fra 249 kr."):
+        row = dict(brand="Boom Butik", boom=True, price=f"{price} kr.", price_num=price, shipping_num=fee,
+                   shipping="39 kr. til pakkeshop, gratis fra 500 kr.")
+        other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery)
+        site = dict(description="Bukser 299 kr.", llms_facts=[
+            "Boom Butik Bomuldsbukser 299 kr.", "Boom Butik Pyjamassæt 549 kr.",
+            "Boom Butiks normale fragt i Danmark: 39 kr. til pakkeshop og 49 kr. hjemlevering "
+            "under 500 kr., gratis pakkeshop fra 500 kr., hjemmelevering 19 kr."])
+        boom = dict(price=price, shipping_short=row["shipping"], set_price=set_price,
+                    free_shipping_from=limit, home_delivery=home, home_delivery_from_limit=reduced)
+        guide = ("<tr><td>Boom Butik Bomuldsbukser</td><td>299 kr.</td><td>39 kr.</td>"
+                 "<td><b>338 kr.</b></td><td>Retur 39 kr.</td></tr>")
+        if delivery is not None:
+            guide = guide.replace("<td>39 kr.</td>", f"<td>{delivery}</td>").replace("338 kr.", "299 kr.")
+        pages = {"billige-pyjamasbukser": {"body": guide, "quick_answer": claim},
+                 "pyjamas-til-par": {"body": pair}}
+        errors = []
+        with patch.multiple(build, BOOM=boom, BRANDS={"rows": [row, other]},
+                            SITE=site, BY_SLUG=pages, errors=errors):
+            build.validate_boom_price()
+        return " ".join(errors)
+
+    def test_normal(self):
+        self.assertEqual(self.check_prices(), "")
+
+    def test_stale_copy(self):
+        self.assertIn("total", self.check_prices(price=329))
+        self.assertIn("shipping_short", self.check_prices(fee=49))
+        self.assertIn("Pyjamassæt", self.check_prices(set_price=599))
+
+    def test_shipping_threshold(self):
+        self.assertNotIn("To par", self.check_prices(limit=598))
+        self.assertIn("To par", self.check_prices(limit=599))
+
+    def test_delivered_price_tie(self):
+        self.assertNotIn("billigst", self.check_prices(price=310))
+        self.assertIn("billigst", self.check_prices(price=311))
+        self.assertIn("billigst", self.check_prices(jbs=338))
+
+    def test_shipping_fact(self):
+        self.assertIn("llms_facts", self.check_prices(fee=49))
+        self.assertIn("llms_facts", self.check_prices(limit=600))
+        self.assertIn("llms_facts", self.check_prices(home=55))
+        self.assertIn("llms_facts", self.check_prices(reduced=20))
+
+    def test_numeric_pair_in_cta(self):
+        self.assertIn("To par", self.check_prices(limit=600, pair="2 par 598 kr. med gratis fragt"))
+
+    def test_quick_answer_tie(self):
+        claim = "De billigste pyjamasbukser i 100 % bomuld i denne sammenligning er Boom Butiks"
+        self.assertIn("billigst", self.check_prices(price=311, claim=claim))
+        self.assertNotIn("billigst", self.check_prices(price=310, claim=claim))
+        self.assertIn("JBS", self.check_prices(jbs_delivery="Gratis til pakkeshop fra 351 kr."))
+
+    def test_free_shipping_table(self):
+        for text in ("Gratis", "Gratis fra 299 kr.", "0 kr."):
+            self.assertNotIn("total", self.check_prices(limit=299, delivery=text))
+        for text in ("Gratis fra 300 kr.", "299 kr.", "ukendt"):
+            self.assertIn("total", self.check_prices(limit=299, delivery=text))

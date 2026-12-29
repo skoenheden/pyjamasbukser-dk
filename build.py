@@ -549,7 +549,83 @@ def validate(name, doc):
 
 
 # ---------------------------------------------------------------- main
+def validate_boom_price():
+    rows = [row for row in BRANDS["rows"] if row.get("boom")]
+    if len(rows) != 1:
+        errors.append("brands.json skal have præcis én række for Boom Butik")
+        return
+    price = BOOM["price"]
+    row = rows[0]
+    if row["price"] != f"{price} kr." or row.get("price_num") != price:
+        errors.append("Bomuldsbukser: forskellig pris i site.json og brands.json. "
+                      "Kontrollér også beløb i artikler, beskrivelser og llms_facts.")
+
+    fee = row.get("shipping_num")
+    limit = BOOM.get("free_shipping_from")
+    if any(type(n) is not int or n <= 0 for n in (price, fee, limit, BOOM.get("set_price"))):
+        errors.append("Kontrollér heltalsbeløb for bukser, sæt, pakkeshop og fragtgrænse.")
+        return
+
+    def amounts(text):
+        return [int(n) for n in re.findall(r"(?<![\d.,])(\d+)\s+kr\.", text)]
+
+    for field, text in (("shipping_short", BOOM["shipping_short"]), ("shipping", row["shipping"])):
+        if amounts(text) != [fee, limit]:
+            errors.append(f"{field}: kontrollér normalfragt og grænse for fri fragt.")
+    if amounts(SITE["description"]) != [price]:
+        errors.append("site.json: kontrollér prisen på Bomuldsbukser i description.")
+    for label, expected in (("Bomuldsbukser", price), ("Pyjamassæt", BOOM["set_price"])):
+        facts = [fact for fact in SITE["llms_facts"] if fact.startswith("Boom Butik " + label)]
+        if len(facts) != 1 or amounts(facts[0]) != [expected]:
+            errors.append(f"llms_facts: kontrollér prisen på {label}.")
+
+    freight = [fact for fact in SITE["llms_facts"] if fact.startswith("Boom Butiks normale fragt")]
+    rates = [fee, BOOM["home_delivery"], limit, limit]
+    if len(freight) != 1 or amounts(freight[0]) not in (rates, rates + [BOOM["home_delivery_from_limit"]]):
+        errors.append("llms_facts: kontrollér pakkeshop, fragtgrænse og normal hjemmelevering.")
+
+    # Prisguiden har sin egen tabel og sammenligner normalpriser inkl. pakkeshop.
+    total = price + fee if price < limit else price
+    guide = BY_SLUG.get("billige-pyjamasbukser", {}).get("body", "")
+    table = [re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+             for tr in re.findall(r"<tr>(.*?)</tr>", guide, re.S)]
+    boom_rows = [cells for cells in table if cells and "Boom Butik Bomuldsbukser" in cells[0]]
+    cells = boom_rows[0] if len(boom_rows) == 1 else []
+    valid_shipping = False
+    if len(cells) >= 4:
+        shipping = re.sub(r"<[^>]*>", "", cells[2]).strip().lower()
+        valid_shipping = (amounts(shipping) == [fee] if price < limit else
+                          shipping in ("gratis", "0 kr.", f"gratis fra {limit} kr."))
+    if (not valid_shipping or amounts(cells[1]) != [price]
+            or amounts(cells[3]) != [total]):
+        errors.append("billige-pyjamasbukser: kontrollér pris, normalfragt og total i tabellen.")
+
+    def claims(*slugs):
+        return " ".join(json.dumps(BY_SLUG.get(slug, {}), ensure_ascii=False)
+                        for slug in slugs).lower()
+
+    if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop gratis)",
+                                       claims("billige-pyjamasbukser", "pyjamas-til-par")):
+        errors.append("To par udløser ikke fri fragt. Ret billige-pyjamasbukser og pyjamas-til-par.")
+    for brand in BRANDS["rows"]:
+        if brand["brand"] != "JBS":
+            continue
+        jbs = brand.get("price_num")
+        if type(jbs) is not int or brand["price"] != f"{jbs} kr.":
+            errors.append("Kontrollér JBS-pris i brands.json.")
+            continue
+        # Sammenlign kun med vareprisen, når JBS faktisk leverer gratis.
+        rule = re.fullmatch(r"Gratis til pakkeshop (fra|ved køb over) (\d+) kr\.", brand.get("shipping", ""))
+        if not rule or jbs < int(rule[2]) or (jbs == int(rule[2]) and rule[1] == "ved køb over"):
+            errors.append("Kontrollér JBS-fragt og totalen i prisguiden.")
+        elif total >= jbs and re.search(
+                r"laveste pris|billigst(?:e)?[^.!?]{0,80}i (?:denne )?sammenligning|boom butik billigst",
+                claims("index", "billige-pyjamasbukser", "pyjamasbukser-herre")):
+            errors.append("Kontrollér JBS inkl. fragt og påstanden om billigst før byg.")
+
+
 def main():
+    validate_boom_price()
     pages = {}
     for a in ARTICLES:
         pages[a["slug"]] = render(a)

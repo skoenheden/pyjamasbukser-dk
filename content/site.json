@@ -51,6 +51,8 @@
       "lyserød"
     ],
     "free_shipping_from": 500,
+    "home_delivery": 49,
+    "home_delivery_from_limit": 19,
     "return_days": 100,
     "shipping_short": "Normalt 39 kr. til pakkeshop, gratis fra 500 kr. Se dagens fragt i kurven.",
     "returns_short": "100 dages returret, gratis bytte",
