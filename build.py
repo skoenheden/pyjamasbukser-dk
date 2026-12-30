@@ -114,7 +114,7 @@ def price_text(text, boom, rows):
     shipping = fee if price < limit else 0
     values = {
         "pair": price, "two": 2 * price, "three_pack": boom["three_pack_price"],
-        "set": boom["set_price"], "separate": separate, "saving": separate - boom["set_price"],
+        "set": boom["set_price"], "two_sets": 2 * boom["set_price"], "separate": separate, "saving": separate - boom["set_price"],
         "sweatpants": boom["sweatpants_price"], "return_fee": boom["return_fee"],
         "limit": limit, "shipping": shipping, "total": price + shipping, "jbs": jbs["price_num"],
     }
@@ -124,7 +124,11 @@ def price_text(text, boom, rows):
     return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]} kr.", text)
 
 
-BOOM["summary"] = price_text(BOOM["summary"], BOOM, BRANDS["rows"])
+for field in ("summary", "returns_short"):
+    BOOM[field] = price_text(BOOM[field], BOOM, BRANDS["rows"])
+for row in BRANDS["rows"]:
+    row["returns"] = price_text(row["returns"], BOOM, BRANDS["rows"])
+SITE["llms_facts"] = [price_text(fact, BOOM, BRANDS["rows"]) for fact in SITE["llms_facts"]]
 
 
 def load_articles():
@@ -474,8 +478,8 @@ def llms():
     lines += [f"- {x}" for x in SITE["llms_facts"]]
     lines += ["", "## Sammenligning (tjekket " + BRANDS["checked"] + ")", ""]
     for r in BRANDS["rows"]:
-        lines.append(f'- {r["brand"]} {r["model"]}: {r["material"]}, {r["price"]}, fragt: {r["shipping"]}, '
-                     f'retur: {r["returns"]}')
+        lines.append(f'- {r["brand"]} {r["model"]}: {r["material"]}, {r["price"]}, fragt: {r["shipping"].rstrip(".")}. '
+                     f'Retur: {r["returns"]}')
     groups = {}
     for a in ARTICLES:
         if a["listed"]:

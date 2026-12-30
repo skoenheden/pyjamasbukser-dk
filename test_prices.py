@@ -88,9 +88,9 @@ class PriceTests(unittest.TestCase):
                     three_pack_price=77, return_fee=6, free_shipping_from=40)
         rows = [dict(boom=True, brand="Boom", shipping_num=5),
                 dict(brand="JBS", price_num=44)]
-        keys = "pair two three_pack set separate saving sweatpants return_fee limit shipping total jbs"
+        keys = "pair two three_pack set two_sets separate saving sweatpants return_fee limit shipping total jbs"
         text = " ".join("{{KR:" + name + "}}" for name in keys.split())
-        amounts = [30, 60, 77, 51, 57, 6, 37, 6, 40, 5, 35, 44]
+        amounts = [30, 60, 77, 51, 102, 57, 6, 37, 6, 40, 5, 35, 44]
         self.assertEqual(build.price_text(text, boom, rows), " ".join(f"{n} kr." for n in amounts))
         boom["free_shipping_from"] = 30
         self.assertEqual(build.price_text("{{KR:total}}", boom, rows), "30 kr.")

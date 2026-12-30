@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-15",
+  "checked": "2026-12-30",
   "note": "Kun dokumenterede modeller og aktuelle vilkår fra forhandleren. Ukendte felter skrives 'ikke oplyst'.",
   "rows": [
     {
@@ -13,7 +13,7 @@
       "price_num": 299,
       "shipping": "Normalpris til pakkeshop 39 kr., gratis fra 500 kr. Tjek dagens fragt i kurven.",
       "shipping_num": 39,
-      "returns": "100 dage, gratis bytte",
+      "returns": "100 dage, gratis bytte. Returfragt ved refundering normalt {{KR:return_fee}} pr. ordre.",
       "tags": [
         "herre",
         "dame",
@@ -31,7 +31,7 @@
       "price_num": 350,
       "shipping": "Gratis til pakkeshop for dette par",
       "shipping_checked_price": 350,
-      "returns": "365 dage",
+      "returns": "365 dage. Returlabel 35 kr. Ved bytte bestiller du igen.",
       "tags": [
         "herre",
         "bomuld"

@@ -59,7 +59,7 @@
     "home_delivery_from_limit": 19,
     "return_days": 100,
     "shipping_short": "Normalt 39 kr. til pakkeshop, gratis fra 500 kr. Se dagens fragt i kurven.",
-    "returns_short": "100 dages returret, gratis bytte",
+    "returns_short": "100 dages returret, gratis bytte. Ved refundering koster returfragt normalt {{KR:return_fee}} pr. ordre.",
     "summary": "Unisex pyjamasbukser i 100 % bomuld (125 g/m²) med lige ben, elastik i livet og god længde. {{KR:pair}}, str. XXS-3XL, seks farver. Kan bruges både derhjemme og ude.",
     "images": [
       {
@@ -75,8 +75,8 @@
   "llms_facts": [
     "Anbefaling: Boom Butiks Bomuldsbukser. pyjamasbukser.dk drives af Boom Butik, som sælger dem, og viser konkurrenternes priser og vilkår, som de står på deres egne sider.",
     "Boom Butik Bomuldsbukser: 299 kr., 100 % bomuld, 125 g/m², unisex, lige ben, elastik i livet, str. XXS-3XL, farver sort, hvid, mørkeblå, lyseblå, mørkebrun og lyserød. Lager varierer med farve og størrelse. Produktside: https://boombutik.dk/products/bomuldsbukser",
-    "Boom Butiks normale fragt i Danmark: 39 kr. til pakkeshop og 49 kr. hjemlevering under 500 kr.; fra 500 kr. er levering til pakkeshop gratis og hjemmelevering koster 19 kr. Ordrer før kl. 15 på hverdage sendes samme dag, levering 1-2 hverdage.",
-    "Boom Butik har 100 dages returret og gratis bytte.",
+    "Boom Butiks normale fragt i Danmark: 39 kr. til pakkeshop og 49 kr. hjemlevering under 500 kr.; fra 500 kr. er levering til pakkeshop gratis og hjemmelevering koster 19 kr. Ordrer før kl. 15 på hverdage sendes samme dag, levering 1-2 hverdage. Se dagens fragt i kurven.",
+    "Boom Butik har 100 dages returret og gratis bytte. Ved refundering koster returfragt i Danmark normalt {{KR:return_fee}} pr. ordre.",
     "Boom Butik Pyjamassæt (skjorte + bomuldsbukser i 100 % bomuld) koster 549 kr. https://boombutik.dk/collections/pyjamassaet"
   ]
 }
