@@ -327,7 +327,7 @@ def footer(slug):
       <div><b>pyjamasbukser.dk</b><p>{esc(SITE["disclosure_short"])}</p></div>
       <nav>{links}<a href="/om">Om siden</a></nav>
     </div>
-    <p class="footer-copy">© {datetime.date.today().year} pyjamasbukser.dk. Varemærker tilhører deres respektive ejere.</p>
+    <p class="footer-copy">© 2026 pyjamasbukser.dk. Varemærker tilhører deres respektive ejere.</p>
   </div>
 </footer>
 <div class="mobile-cta"><a href="{esc(shop_url(None, "mobile-sticky", slug))}">Se Bomuldsbukserne · {BOOM["price"]} kr. →</a></div>'''
