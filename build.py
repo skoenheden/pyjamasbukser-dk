@@ -110,11 +110,6 @@ def price_text(text, boom, rows):
     limit = boom["free_shipping_from"]
     fee = next(r["shipping_num"] for r in rows if r.get("boom"))
     jbs = next(r for r in rows if r["brand"] == "JBS")
-    if "{{JBS_LIMIT}}" in text:
-        rule = re.fullmatch(r"Gratis til pakkeshop ((?:fra|ved køb over) \d+ kr\.)", jbs["shipping"])
-        if not rule:
-            raise ValueError("Kontrollér JBS-fragtgrænsen")
-        text = text.replace("{{JBS_LIMIT}}", rule[1])
     separate = price + boom["shirt_price"]
     shipping = fee if price < limit else 0
     values = {
@@ -653,11 +648,12 @@ def validate_boom_price():
         if (len(jbs_rows) != 1 or len(jbs_rows[0]) < 4
                 or amounts(jbs_rows[0][1]) != [jbs] or amounts(jbs_rows[0][3]) != [jbs]):
             errors.append("Kontrollér JBS-pris og beløb med fragt i prisguidens tabel.")
-        # Sammenlign kun med vareprisen, når JBS faktisk leverer gratis.
-        rule = re.fullmatch(r"Gratis til pakkeshop (fra|ved køb over) (\d+) kr\.", brand.get("shipping", ""))
-        if not rule or jbs < int(rule[2]) or (jbs == int(rule[2]) and rule[1] == "ved køb over"):
+        # JBS angiver forskellige grænser. Fragt er kun tjekket for dette par til denne pris.
+        if (brand.get("shipping") != "Gratis til pakkeshop for dette par"
+                or brand.get("shipping_checked_price") != jbs
+                or len(jbs_rows) != 1 or jbs_rows[0][2:3] != ["Gratis til pakkeshop"]):
             errors.append("Kontrollér JBS-fragt og totalen i prisguiden.")
-        elif total >= jbs and re.search(
+        if total >= jbs and re.search(
                 r"laveste pris|billigst(?:e)?[^.!?]{0,80}i (?:denne )?sammenligning|boom butik billigst",
                 claims("index", "billige-pyjamasbukser", "pyjamasbukser-herre")):
             errors.append("Kontrollér JBS inkl. fragt og påstanden om billigst før byg.")

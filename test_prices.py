@@ -7,10 +7,12 @@ import build
 class PriceTests(unittest.TestCase):
     def check_prices(self, price=299, fee=39, limit=500, set_price=549, jbs=350, *,
                      pair="To par giver gratis fragt", claim="Laveste pris i sammenligningen",
-                     omit_reduced=False, delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop fra 249 kr."):
+                     omit_reduced=False, delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop for dette par",
+                     checked_price=350):
         row = dict(brand="Boom Butik", boom=True, price=f"{price} kr.", price_num=price, shipping_num=fee,
                    shipping="39 kr. til pakkeshop, gratis fra 500 kr.")
-        other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery)
+        other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery,
+                     shipping_checked_price=checked_price)
         site = dict(description="Bukser 299 kr.", llms_facts=[
             "Boom Butik Bomuldsbukser 299 kr.", "Boom Butik Pyjamassæt 549 kr.",
             "Boom Butiks normale fragt i Danmark: 39 kr. til pakkeshop og 49 kr. hjemlevering "
@@ -23,7 +25,7 @@ class PriceTests(unittest.TestCase):
                  "<td><b>338 kr.</b></td><td>Retur 39 kr.</td></tr>")
         if delivery is not None:
             guide = guide.replace("<td>39 kr.</td>", f"<td>{delivery}</td>").replace("338 kr.", "299 kr.")
-        guide += "<tr><td>JBS flonel</td><td>350 kr.</td><td>Gratis</td><td>350 kr.</td></tr>"
+        guide += "<tr><td>JBS flonel</td><td>350 kr.</td><td>Gratis til pakkeshop</td><td>350 kr.</td></tr>"
         pages = {"billige-pyjamasbukser": {"body": guide, "quick_answer": claim},
                  "pyjamas-til-par": {"body": pair}}
         errors = []
@@ -70,6 +72,11 @@ class PriceTests(unittest.TestCase):
         self.assertNotIn("billigst", self.check_prices(price=310, claim=claim))
         self.assertIn("JBS", self.check_prices(jbs_delivery="Gratis til pakkeshop fra 351 kr."))
 
+    def test_jbs_delivery_applies_only_to_checked_price(self):
+        self.assertNotIn("JBS-fragt", self.check_prices())
+        self.assertIn("JBS-fragt", self.check_prices(checked_price=349))
+        self.assertIn("JBS-fragt", self.check_prices(checked_price=None))
+
     def test_free_shipping_table(self):
         for text in ("Gratis", "Gratis fra 299 kr.", "0 kr."):
             self.assertNotIn("total", self.check_prices(limit=299, delivery=text))
@@ -80,12 +87,11 @@ class PriceTests(unittest.TestCase):
         boom = dict(price=30, set_price=51, shirt_price=27, sweatpants_price=37,
                     three_pack_price=77, return_fee=6, free_shipping_from=40)
         rows = [dict(boom=True, brand="Boom", shipping_num=5),
-                dict(brand="JBS", price_num=44, shipping="Gratis til pakkeshop ved køb over 41 kr.")]
+                dict(brand="JBS", price_num=44)]
         keys = "pair two three_pack set separate saving sweatpants return_fee limit shipping total jbs"
         text = " ".join("{{KR:" + name + "}}" for name in keys.split())
         amounts = [30, 60, 77, 51, 57, 6, 37, 6, 40, 5, 35, 44]
         self.assertEqual(build.price_text(text, boom, rows), " ".join(f"{n} kr." for n in amounts))
-        self.assertEqual(build.price_text("{{JBS_LIMIT}}", boom, rows), "ved køb over 41 kr.")
         boom["free_shipping_from"] = 30
         self.assertEqual(build.price_text("{{KR:total}}", boom, rows), "30 kr.")
         boom["set_price"] = 57
