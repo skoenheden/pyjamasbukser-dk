@@ -94,6 +94,7 @@ class PriceTests(unittest.TestCase):
         self.assertEqual(build.price_text(text, boom, rows), " ".join(f"{n} kr." for n in amounts))
         boom["free_shipping_from"] = 30
         self.assertEqual(build.price_text("{{KR:total}}", boom, rows), "30 kr.")
+        self.assertEqual(build.price_text("{{KR:two_sets}}", dict(boom, price=299, shirt_price=299, set_price=549), rows), "1.098 kr.")
         boom["set_price"] = 57
         with self.assertRaises(ValueError):
             build.price_text("{{KR:saving}}", boom, rows)

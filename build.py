@@ -121,7 +121,7 @@ def price_text(text, boom, rows):
     for key, amount in values.items():
         if type(amount) is not int or amount < (0 if key in ("shipping", "return_fee") else 1):
             raise ValueError(f"Kontrollér beløbet for {key}")
-    return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]} kr.", text)
+    return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]:,} kr.".replace(",", "."), text)
 
 
 for field in ("summary", "returns_short"):
