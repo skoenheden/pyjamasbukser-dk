@@ -13,3 +13,7 @@ SEO/GEO-side der sammenligner pyjamasbukser og sender trafik videre til Boom But
 Deploy: `docs/` (GitHub Pages med CNAME, eller upload til cPanel-mappen /pyjamasbukser.dk - `.htaccess` er med).
 
 Agentregler for copy, schema og indhold ligger i [AGENTS.md](AGENTS.md). Overblik over hele Skoenheden ligger i [OVERBLIK.md](https://github.com/skoenheden/skoenheden/blob/main/OVERBLIK.md).
+
+## Delingsbillede
+
+Ret teksten i [sharing-card.svg](sharing-card.svg), og dan kortet med `cairosvg sharing-card.svg -o assets/og-image.png` med DejaVu Serif og Liberation Sans installeret. Kontrollér teksten i PNG-filen, og kør derefter det normale byg. Kortet er fælles for alle sider.

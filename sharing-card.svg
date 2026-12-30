@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" lang="da">
+  <title>Pyjamasbukser.dk fra Boom Butik</title>
+  <rect width="1200" height="630" fill="#e7e4f5"/>
+  <g fill="#1d2340">
+    <rect x="80" y="80" width="120" height="120" rx="26"/>
+    <path d="M139 104 A37 37 0 1 0 162 169 A39 39 0 0 1 139 104" fill="#f7f5f0"/>
+    <text x="80" y="315" font-family="DejaVu Serif" font-size="90" font-weight="bold">pyjamasbukser.dk</text>
+    <g font-family="Liberation Sans">
+      <text x="80" y="387" font-size="40" font-weight="bold">Guide til størrelser, pasform og materialer.</text>
+      <text x="80" y="440" font-size="30" fill="#464b65">Sammenlign pris, fragt og retur hos Boom Butik og JBS.</text>
+      <text x="80" y="545" font-size="28" font-weight="bold">En guide fra Boom Butik</text>
+    </g>
+  </g>
+</svg>
