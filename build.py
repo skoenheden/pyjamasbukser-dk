@@ -116,18 +116,22 @@ def price_text(text, boom, rows):
         "pair": price, "two": 2 * price, "three_pack": boom["three_pack_price"],
         "set": boom["set_price"], "two_sets": 2 * boom["set_price"], "separate": separate, "saving": separate - boom["set_price"],
         "sweatpants": boom["sweatpants_price"], "return_fee": boom["return_fee"],
+        "shipping_fee": fee, "home": boom["home_delivery"],
+        "home_reduced": boom["home_delivery_from_limit"], "jbs_return": jbs["return_fee"],
         "limit": limit, "shipping": shipping, "total": price + shipping, "jbs": jbs["price_num"],
     }
     for key, amount in values.items():
-        if type(amount) is not int or amount < (0 if key in ("shipping", "return_fee") else 1):
+        if type(amount) is not int or amount < (0 if key in ("shipping", "shipping_fee", "home", "home_reduced", "return_fee", "jbs_return") else 1):
             raise ValueError(f"Kontrollér beløbet for {key}")
     return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]:,} kr.".replace(",", "."), text)
 
 
-for field in ("summary", "returns_short"):
+for field in ("summary", "returns_short", "shipping_short"):
     BOOM[field] = price_text(BOOM[field], BOOM, BRANDS["rows"])
 for row in BRANDS["rows"]:
-    row["returns"] = price_text(row["returns"], BOOM, BRANDS["rows"])
+    for field in ("returns", "price", "shipping"):
+        row[field] = price_text(row[field], BOOM, BRANDS["rows"])
+SITE["description"] = price_text(SITE["description"], BOOM, BRANDS["rows"])
 SITE["llms_facts"] = [price_text(fact, BOOM, BRANDS["rows"]) for fact in SITE["llms_facts"]]
 
 
@@ -601,7 +605,7 @@ def validate_boom_price():
         return
 
     def amounts(text):
-        return [int(n) for n in re.findall(r"(?<![\d.,])(\d+)\s+kr\.", text)]
+        return [int(n.replace(".", "")) for n in re.findall(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)\s+kr\.", text)]
 
     for field, text in (("shipping_short", BOOM["shipping_short"]), ("shipping", row["shipping"])):
         if amounts(text) != [fee, limit]:
@@ -638,7 +642,13 @@ def validate_boom_price():
         return " ".join(json.dumps(BY_SLUG.get(slug, {}), ensure_ascii=False)
                         for slug in slugs).lower()
 
-    if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop gratis)",
+    if (not fee or price >= limit) and "plus normalt 0 kr." in claims("billige-pyjamasbukser"):
+        errors.append("Ret omtalen af fragt for ét par ved gratis levering.")
+    if not fee and "gratis fra" in BOOM["shipping_short"].lower():
+        errors.append("Ret fragtgrænsen i teksten ved gratis normalfragt.")
+    if BOOM["three_pack_price"] >= 3 * price and "pakkerabat" in guide:
+        errors.append("Kontrollér pakkerabat. Tre par er ikke billigere i pakken.")
+    if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop (?:er )?gratis)",
                                        claims("billige-pyjamasbukser", "pyjamas-til-par")):
         errors.append("To par udløser ikke fri fragt. Ret billige-pyjamasbukser og pyjamas-til-par.")
     for brand in BRANDS["rows"]:

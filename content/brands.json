@@ -9,9 +9,9 @@
       "shop": "Boom Butik",
       "path": "/products/bomuldsbukser",
       "material": "100 % bomuld, 125 g/m²",
-      "price": "299 kr.",
+      "price": "{{KR:pair}}",
       "price_num": 299,
-      "shipping": "Normalpris til pakkeshop 39 kr., gratis fra 500 kr. Tjek dagens fragt i kurven.",
+      "shipping": "Normalpris til pakkeshop {{KR:shipping_fee}}, gratis fra {{KR:limit}} Tjek dagens fragt i kurven.",
       "shipping_num": 39,
       "returns": "100 dage, gratis bytte. Returfragt ved refundering normalt {{KR:return_fee}} pr. ordre.",
       "tags": [
@@ -31,7 +31,8 @@
       "price_num": 350,
       "shipping": "Gratis til pakkeshop for dette par",
       "shipping_checked_price": 350,
-      "returns": "365 dage. Returlabel 35 kr. Ved bytte bestiller du igen.",
+      "return_fee": 35,
+      "returns": "365 dage. Returlabel {{KR:jbs_return}} Ved bytte bestiller du igen.",
       "tags": [
         "herre",
         "bomuld"
