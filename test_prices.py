@@ -8,7 +8,7 @@ class PriceTests(unittest.TestCase):
     def check_prices(self, price=299, fee=39, limit=500, set_price=549, jbs=350, *,
                      pair="To par giver gratis fragt", claim="Laveste pris i sammenligningen",
                      omit_reduced=False, delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop for dette par",
-                     checked_price=350, pack=799):
+                     checked_price=350, pack=799, short=None):
         row = dict(brand="Boom Butik", boom=True, price=f"{price} kr.", price_num=price, shipping_num=fee,
                    shipping="39 kr. til pakkeshop, gratis fra 500 kr.")
         other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery,
@@ -19,7 +19,7 @@ class PriceTests(unittest.TestCase):
             "under 500 kr., gratis pakkeshop fra 500 kr., hjemmelevering 19 kr."])
         if omit_reduced:
             site["llms_facts"][-1] = site["llms_facts"][-1].split(", hjemmelevering")[0]
-        boom = dict(three_pack_price=pack, price=price, shipping_short=row["shipping"], set_price=set_price,
+        boom = dict(three_pack_price=pack, price=price, shipping_short=short or row["shipping"], set_price=set_price,
                     free_shipping_from=limit, home_delivery=home, home_delivery_from_limit=reduced)
         guide = ("<tr><td>Boom Butik Bomuldsbukser</td><td>299 kr.</td><td>39 kr.</td>"
                  "<td><b>338 kr.</b></td><td>Retur 39 kr.</td></tr>")
@@ -101,6 +101,17 @@ class PriceTests(unittest.TestCase):
 
     def test_free_shipping_campaign(self):
         self.assertNotIn("total", self.check_prices(fee=0, delivery="Gratis"))
+
+    def test_zero_normal_fee_conflicts_with_threshold(self):
+        errors = self.check_prices(fee=0, delivery="Gratis", short="0 kr. under 500 kr.")
+        self.assertIn("gratis normalfragt", errors)
+
+    def test_facts_box_amounts(self):
+        boom = dict(price=1299, free_shipping_from=1500, return_days=100, gsm=150)
+        with patch.object(build, "BOOM", boom):
+            facts = build.facts_box()
+        self.assertIn("1.299 kr.", facts)
+        self.assertIn("1.500 kr.", facts)
 
     def test_delivery_wording_and_pack_discount(self):
         pair = "To par koster 598 kr., og fragten til pakkeshop er gratis."

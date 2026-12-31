@@ -105,6 +105,10 @@ def href(slug):
 
 
 # ---------------------------------------------------------------- articles
+def kroner(amount):
+    return f"{amount:,} kr.".replace(",", ".")
+
+
 def price_text(text, boom, rows):
     price = boom["price"]
     limit = boom["free_shipping_from"]
@@ -123,7 +127,7 @@ def price_text(text, boom, rows):
     for key, amount in values.items():
         if type(amount) is not int or amount < (0 if key in ("shipping", "shipping_fee", "home", "home_reduced", "return_fee", "jbs_return") else 1):
             raise ValueError(f"Kontrollér beløbet for {key}")
-    return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: f"{values[m[1]]:,} kr.".replace(",", "."), text)
+    return re.sub(r"\{\{KR:([^{}]+)\}\}", lambda m: kroner(values[m[1]]), text)
 
 
 for field in ("summary", "returns_short", "shipping_short"):
@@ -205,8 +209,8 @@ def product_card(slug):
 def facts_box():
     b = BOOM
     return f'''<div class="facts">
-  <div><b>{b["price"]} kr.</b><span>pris pr. par</span></div>
-  <div><b>{b["free_shipping_from"]} kr.</b><span>fri fragt til pakkeshop normalt fra</span></div>
+  <div><b>{kroner(b["price"])}</b><span>pris pr. par</span></div>
+  <div><b>{kroner(b["free_shipping_from"])}</b><span>fri fragt til pakkeshop normalt fra</span></div>
   <div><b>{b["return_days"]} dage</b><span>returret</span></div>
   <div><b>Gratis</b><span>bytte</span></div>
   <div><b>{b["gsm"]} g/m²</b><span>stofvægt</span></div>
@@ -644,8 +648,8 @@ def validate_boom_price():
 
     if (not fee or price >= limit) and "plus normalt 0 kr." in claims("billige-pyjamasbukser"):
         errors.append("Ret omtalen af fragt for ét par ved gratis levering.")
-    if not fee and "gratis fra" in BOOM["shipping_short"].lower():
-        errors.append("Ret fragtgrænsen i teksten ved gratis normalfragt.")
+    if not fee and limit > 0:
+        errors.append("Positiv grænse for fri pakkeshop er uforenelig med gratis normalfragt. Kontrollér faktaboks, artikler, sammenligning og llms_facts.")
     if BOOM["three_pack_price"] >= 3 * price and "pakkerabat" in guide:
         errors.append("Kontrollér pakkerabat. Tre par er ikke billigere i pakken.")
     if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop (?:er )?gratis)",
