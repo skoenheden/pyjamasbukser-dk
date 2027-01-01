@@ -647,8 +647,13 @@ def validate_boom_price():
         return " ".join(json.dumps(BY_SLUG.get(slug, {}), ensure_ascii=False)
                         for slug in slugs).lower()
 
-    if (not fee or price >= limit) and "plus normalt 0 kr." in claims("billige-pyjamasbukser"):
-        errors.append("Ret omtalen af fragt for ét par ved gratis levering.")
+    # Sparrådene sammenligner varepriser og forudsætter samme pakkeshopfragt.
+    if price >= limit:
+        errors.append("Allerede ét par giver fri fragt. Ret sparerådet om to par og forsiden.")
+    if fee and BOOM["set_price"] < limit <= price + BOOM["shirt_price"]:
+        errors.append("Forskellig fragt for sæt og løse dele. Kontrollér besparelsen i prisguide og FAQ.")
+    if fee and BOOM["three_pack_price"] < limit <= 2 * price:
+        errors.append("Kun to par har fri fragt. Kontrollér trepakken i prisguiden og pyjamas-til-par.")
     if not fee and limit > 0:
         errors.append("Positiv grænse for fri pakkeshop er uforenelig med gratis normalfragt. Kontrollér faktaboks, artikler, sammenligning og llms_facts.")
     if BOOM["set_price"] <= price:

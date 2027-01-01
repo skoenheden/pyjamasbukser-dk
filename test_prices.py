@@ -19,7 +19,7 @@ class PriceTests(unittest.TestCase):
             "under 500 kr., gratis pakkeshop fra 500 kr., hjemmelevering 19 kr."])
         if omit_reduced:
             site["llms_facts"][-1] = site["llms_facts"][-1].split(", hjemmelevering")[0]
-        boom = dict(three_pack_price=pack, price=price, shipping_short=short or row["shipping"], set_price=set_price,
+        boom = dict(shirt_price=299, three_pack_price=pack, price=price, shipping_short=short or row["shipping"], set_price=set_price,
                     free_shipping_from=limit, home_delivery=home, home_delivery_from_limit=reduced)
         guide = ("<tr><td>Boom Butik Bomuldsbukser</td><td>299 kr.</td><td>39 kr.</td>"
                  "<td><b>338 kr.</b></td><td>Retur 39 kr.</td></tr>")
@@ -54,6 +54,16 @@ class PriceTests(unittest.TestCase):
     def test_shipping_threshold(self):
         self.assertNotIn("To par", self.check_prices(limit=598))
         self.assertIn("To par", self.check_prices(limit=599))
+
+    def test_shipping_changes_purchase_advice(self):
+        self.assertIn("ét par", self.check_prices(limit=299, delivery="Gratis"))
+        self.assertNotIn("ét par", self.check_prices(limit=300))
+        self.assertIn("sæt og løse dele", self.check_prices(limit=550))
+        self.assertIn("sæt og løse dele", self.check_prices(limit=598, fee=50))
+        self.assertNotIn("sæt og løse dele", self.check_prices(limit=549))
+        self.assertNotIn("sæt og løse dele", self.check_prices(limit=599))
+        self.assertIn("trepakken", self.check_prices(limit=597, pack=570, set_price=597))
+        self.assertNotIn("trepakken", self.check_prices(limit=597, pack=597))
 
     def test_delivered_price_tie(self):
         self.assertNotIn("billigst", self.check_prices(price=310))
