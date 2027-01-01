@@ -8,7 +8,7 @@ class PriceTests(unittest.TestCase):
     def check_prices(self, price=299, fee=39, limit=500, set_price=549, jbs=350, *,
                      pair="To par giver gratis fragt", claim="Laveste pris i sammenligningen",
                      omit_reduced=False, delivery=None, home=49, reduced=19, jbs_delivery="Gratis til pakkeshop for dette par",
-                     checked_price=350, pack=799, short=None):
+                     checked_price=350, pack=799, short=None, comparison=None):
         row = dict(brand="Boom Butik", boom=True, price=f"{price} kr.", price_num=price, shipping_num=fee,
                    shipping="39 kr. til pakkeshop, gratis fra 500 kr.")
         other = dict(brand="JBS", price=f"{jbs} kr.", price_num=jbs, shipping=jbs_delivery,
@@ -26,8 +26,11 @@ class PriceTests(unittest.TestCase):
         if delivery is not None:
             guide = guide.replace("<td>39 kr.</td>", f"<td>{delivery}</td>").replace("338 kr.", "299 kr.")
         guide += "<tr><td>JBS flonel</td><td>350 kr.</td><td>Gratis til pakkeshop</td><td>350 kr.</td></tr>"
-        pages = {"billige-pyjamasbukser": {"body": guide + " pakkerabat", "quick_answer": claim},
+        pages = {"billige-pyjamasbukser": {"body": guide, "quick_answer": claim},
                  "pyjamas-til-par": {"body": pair}}
+        if comparison:
+            pages["pyjamasbukser-vs-joggingbukser"] = comparison
+            boom["sweatpants_price"] = 349
         errors = []
         with patch.multiple(build, BOOM=boom, BRANDS={"rows": [row, other]},
                             SITE=site, BY_SLUG=pages, errors=errors):
@@ -121,3 +124,13 @@ class PriceTests(unittest.TestCase):
         self.assertIn("ét par", self.check_prices(limit=299, claim="plus normalt 0 kr."))
         self.assertIn("pakkerabat", self.check_prices(pack=897))
         self.assertNotIn("pakkerabat", self.check_prices(pack=896))
+
+    def test_comparison_metadata_and_gift_price(self):
+        comparison = {"description": "Sammenlign to par til 299 kr.", "quick_answer": "Priserne varierer."}
+        self.assertIn("sammenligningen", self.check_prices(comparison=comparison))
+        self.assertIn("dyrere", self.check_prices(set_price=299))
+
+    def test_card_and_mobile_use_danish_currency(self):
+        with patch.dict(build.BOOM, price=1299):
+            self.assertIn("1.299 kr.", build.product_card("index"))
+            self.assertIn("1.299 kr.", build.footer("index"))

@@ -191,7 +191,7 @@ def product_card(slug):
   <div class="product-body">
     <span class="pill">Vores anbefaling</span>
     <h3>{esc(b["product_name"])} fra Boom Butik</h3>
-    <div class="product-price">{b["price"]} kr.</div>
+    <div class="product-price">{kroner(b["price"])}</div>
     <ul class="spec">
       <li><b>Materiale</b> {esc(b["material"])}, {b["gsm"]} g/m²</li>
       <li><b>Pasform</b> {esc(b["fit"])}</li>
@@ -338,7 +338,7 @@ def footer(slug):
     <p class="footer-copy">© 2026 pyjamasbukser.dk. Varemærker tilhører deres respektive ejere.</p>
   </div>
 </footer>
-<div class="mobile-cta"><a href="{esc(shop_url(None, "mobile-sticky", slug))}">Se Bomuldsbukserne · {BOOM["price"]} kr. →</a></div>'''
+<div class="mobile-cta"><a href="{esc(shop_url(None, "mobile-sticky", slug))}">Se Bomuldsbukserne · {kroner(BOOM["price"])} →</a></div>'''
 
 
 def breadcrumb(a):
@@ -593,10 +593,11 @@ def validate_boom_price():
     price = BOOM["price"]
     comparison = BY_SLUG.get("pyjamasbukser-vs-joggingbukser", {})
     if (BOOM.get("sweatpants_price", price) != price
-            and "Begge par fra Boom Butik koster" in comparison.get("quick_answer", "")):
+            and ("Begge par fra Boom Butik koster" in comparison.get("quick_answer", "")
+                 or "Sammenlign to par til" in comparison.get("description", ""))):
         errors.append("Ret sammenligningen af sweatpants og bomuldsbukser. Priserne er forskellige.")
     row = rows[0]
-    if row["price"] != f"{price} kr." or row.get("price_num") != price:
+    if row["price"] != kroner(price) or row.get("price_num") != price:
         errors.append("Bomuldsbukser: forskellig pris i site.json og brands.json. "
                       "Kontrollér også beløb i artikler, beskrivelser og llms_facts.")
 
@@ -637,7 +638,7 @@ def validate_boom_price():
     if len(cells) >= 4:
         shipping = re.sub(r"<[^>]*>", "", cells[2]).strip().lower()
         valid_shipping = (amounts(shipping) == [fee] if price < limit and fee else
-                          shipping in ("gratis", "0 kr.", f"gratis fra {limit} kr."))
+                          shipping in ("gratis", "0 kr.", f"gratis fra {kroner(limit)}"))
     if (not valid_shipping or amounts(cells[1]) != [price]
             or amounts(cells[3]) != [total]):
         errors.append("billige-pyjamasbukser: kontrollér pris, normalfragt og total i tabellen.")
@@ -650,7 +651,9 @@ def validate_boom_price():
         errors.append("Ret omtalen af fragt for ét par ved gratis levering.")
     if not fee and limit > 0:
         errors.append("Positiv grænse for fri pakkeshop er uforenelig med gratis normalfragt. Kontrollér faktaboks, artikler, sammenligning og llms_facts.")
-    if BOOM["three_pack_price"] >= 3 * price and "pakkerabat" in guide:
+    if BOOM["set_price"] <= price:
+        errors.append("Ret juleguiden. Sættet er ikke dyrere end bukserne.")
+    if not 0 < BOOM["three_pack_price"] < 3 * price:
         errors.append("Kontrollér pakkerabat. Tre par er ikke billigere i pakken.")
     if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop (?:er )?gratis)",
                                        claims("billige-pyjamasbukser", "pyjamas-til-par")):
@@ -659,7 +662,7 @@ def validate_boom_price():
         if brand["brand"] != "JBS":
             continue
         jbs = brand.get("price_num")
-        if type(jbs) is not int or brand["price"] != f"{jbs} kr.":
+        if type(jbs) is not int or brand["price"] != kroner(jbs):
             errors.append("Kontrollér JBS-pris i brands.json.")
             continue
         jbs_rows = [cells for cells in table if cells and cells[0].startswith("JBS ")]
