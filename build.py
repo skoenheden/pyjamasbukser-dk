@@ -658,7 +658,10 @@ def validate_boom_price():
         errors.append("Positiv grænse for fri pakkeshop er uforenelig med gratis normalfragt. Kontrollér faktaboks, artikler, sammenligning og llms_facts.")
     if BOOM["set_price"] <= price:
         errors.append("Ret juleguiden. Sættet er ikke dyrere end bukserne.")
-    if not 0 < BOOM["three_pack_price"] < 3 * price:
+    pack = BOOM["three_pack_price"]
+    if pack < limit <= 3 * price and pack + fee >= 3 * price:
+        errors.append("Ingen besparelse på trepakken med pakkeshopfragt. Kontrollér prisguiden og pyjamas-til-par.")
+    if not 0 < pack < 3 * price:
         errors.append("Kontrollér pakkerabat. Tre par er ikke billigere i pakken.")
     if 2 * price < limit and re.search(r"\b(?:to|2) par\b.{0,120}(gratis fragt|fri fragt|fragten til pakkeshop (?:er )?gratis)",
                                        claims("billige-pyjamasbukser", "pyjamas-til-par")):

@@ -65,6 +65,13 @@ class PriceTests(unittest.TestCase):
         self.assertIn("trepakken", self.check_prices(limit=597, pack=570, set_price=597))
         self.assertNotIn("trepakken", self.check_prices(limit=597, pack=597))
 
+    def test_pack_saving_after_pickup_shipping(self):
+        # Three singles reach free shipping at 897. The pack still costs 39 to ship.
+        for pack in (858, 859):
+            self.assertIn("trepakken", self.check_prices(limit=897, pack=pack, pair=""))
+        self.assertNotIn("trepakken", self.check_prices(limit=897, pack=857, pair=""))
+        self.assertNotIn("trepakken", self.check_prices(limit=898, pack=859, pair=""))
+
     def test_delivered_price_tie(self):
         self.assertNotIn("billigst", self.check_prices(price=310))
         self.assertIn("billigst", self.check_prices(price=311))
